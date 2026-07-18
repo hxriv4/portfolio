@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARI SHANKARAN — Digital Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0714;
+    --bg2:#120b24;
+    --cyan:#3df2ff;
+    --magenta:#ff2bd6;
+    --lime:#d4ff3d;
+    --ink:#f3f0ff;
+    --muted:#a79fc9;
+    --line: rgba(243,240,255,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden;
+    cursor:none;
+  }
+  ::selection{background:var(--magenta);color:#0a0714;}
+
+  /* background texture */
+  .grid-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(243,240,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(243,240,255,0.035) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 90%);
+  }
+  .glow-orb{
+    position:fixed;border-radius:50%;filter:blur(90px);opacity:0.35;pointer-events:none;z-index:0;
+  }
+  .orb1{width:500px;height:500px;background:var(--magenta);top:-150px;left:-150px;animation:float1 14s ease-in-out infinite;}
+  .orb2{width:420px;height:420px;background:var(--cyan);bottom:0;right:-120px;animation:float2 16s ease-in-out infinite;}
+  @keyframes float1{0%,100%{transform:translate(0,0);}50%{transform:translate(60px,80px);}}
+  @keyframes float2{0%,100%{transform:translate(0,0);}50%{transform:translate(-50px,-60px);}}
+
+  /* custom cursor */
+  .cursor{
+    position:fixed;top:0;left:0;width:22px;height:22px;border-radius:50%;
+    border:2px solid var(--cyan);pointer-events:none;z-index:9999;
+    transform:translate(-50%,-50%);
+    transition:width .2s,height .2s,background .2s, border-color .2s;
+    mix-blend-mode:difference;
+  }
+  .cursor-dot{
+    position:fixed;top:0;left:0;width:5px;height:5px;border-radius:50%;
+    background:var(--lime);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+  }
+  .cursor.hover{width:52px;height:52px;background:rgba(255,43,214,0.15);border-color:var(--magenta);}
+
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:26px 6vw;
+    backdrop-filter:blur(6px);
+    mix-blend-mode:normal;
+  }
+  .logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:0.5px;}
+  .logo span{color:var(--lime);}
+  .nav-links{display:flex;gap:2.4rem;list-style:none;}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:0.85rem;letter-spacing:1.5px;text-transform:uppercase;
+    position:relative;transition:color .3s;
+  }
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--cyan);transition:width .3s;
+  }
+  .nav-links a:hover{color:var(--ink);}
+  .nav-links a:hover::after{width:100%;}
+  @media (max-width:700px){.nav-links{display:none;}}
+
+  section{position:relative;z-index:2;padding:0 6vw;}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    padding-top:80px;
+  }
+  .eyebrow{
+    font-size:0.8rem;letter-spacing:4px;text-transform:uppercase;color:var(--lime);
+    display:flex;align-items:center;gap:12px;margin-bottom:24px;
+  }
+  .eyebrow::before{content:'';width:34px;height:1px;background:var(--lime);}
+  h1.glitch{
+    font-family:'Unbounded',sans-serif;
+    font-weight:900;
+    font-size:clamp(3rem, 10vw, 8.5rem);
+    line-height:0.95;
+    letter-spacing:-2px;
+    position:relative;
+    color:var(--ink);
+  }
+  h1.glitch .line{display:block;}
+  h1.glitch .accent{
+    background:linear-gradient(90deg,var(--cyan),var(--magenta) 60%,var(--lime));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    background-size:200% auto;
+    animation:sheen 6s linear infinite;
+  }
+  @keyframes sheen{0%{background-position:0% center;}100%{background-position:200% center;}}
+
+  .hero-sub{
+    max-width:520px;margin-top:30px;font-size:1.05rem;color:var(--muted);line-height:1.6;
+  }
+  .hero-cta{
+    margin-top:44px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;
+  }
+  .btn{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;
+    padding:16px 34px;border-radius:100px;border:1px solid var(--ink);
+    background:transparent;color:var(--ink);text-decoration:none;
+    position:relative;overflow:hidden;transition:color .4s, border-color .4s;
+  }
+  .btn::before{
+    content:'';position:absolute;inset:0;background:var(--lime);
+    transform:translateY(101%);transition:transform .4s cubic-bezier(.7,0,.2,1);z-index:-1;
+  }
+  .btn:hover{color:#0a0714;border-color:var(--lime);}
+  .btn:hover::before{transform:translateY(0);}
+  .btn-ghost{border-color:var(--line);color:var(--muted);}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--cyan);}
+  .btn-ghost::before{background:transparent;}
+
+  /* marquee */
+  .marquee-wrap{
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:22px 0;overflow:hidden;white-space:nowrap;margin-top:70px;
+    transform:rotate(-1deg) scale(1.02);
+  }
+  .marquee{display:inline-block;animation:scroll 22s linear infinite;}
+  .marquee span{
+    font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:600;
+    color:var(--muted);margin:0 2rem;letter-spacing:1px;
+  }
+  .marquee span.hi{color:var(--magenta);}
+  @keyframes scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+  /* SECTION HEADS */
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:140px 0 60px;flex-wrap:wrap;gap:20px;}
+  .sec-num{font-family:'Unbounded',sans-serif;color:var(--muted);font-size:0.85rem;}
+  .sec-title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(2rem,5vw,3.4rem);}
+  .reveal{opacity:0;transform:translateY(40px);transition:all 0.9s cubic-bezier(.2,.8,.2,1);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* WORK GRID */
+  .work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;padding-bottom:60px;}
+  @media (max-width:800px){.work-grid{grid-template-columns:1fr;}}
+  .card{
+    border:1px solid var(--line);border-radius:22px;padding:34px;
+    background:linear-gradient(160deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+    position:relative;overflow:hidden;transition:transform .15s ease, border-color .3s;
+    will-change:transform;
+  }
+  .card:hover{border-color:var(--cyan);}
+  .card .tag{
+    display:inline-block;font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--lime);border:1px solid rgba(212,255,61,0.35);padding:5px 12px;border-radius:100px;margin-bottom:22px;
+  }
+  .card h3{font-family:'Unbounded',sans-serif;font-size:1.6rem;margin-bottom:14px;}
+  .card p{color:var(--muted);font-size:0.95rem;line-height:1.6;margin-bottom:22px;}
+  .card .meta{display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;}
+  .card .arrow{transition:transform .3s;}
+  .card:hover .arrow{transform:translate(4px,-4px);color:var(--magenta);}
+  .card-glow{
+    position:absolute;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,43,214,0.25), transparent 70%);
+    top:-100px;right:-100px;opacity:0;transition:opacity .4s;pointer-events:none;
+  }
+  .card:hover .card-glow{opacity:1;}
+
+  /* SKILLS */
+  .skills-cloud{display:flex;flex-wrap:wrap;gap:16px;padding-bottom:100px;}
+  .chip{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:0.95rem;
+    padding:14px 24px;border-radius:100px;border:1px solid var(--line);color:var(--ink);
+    transition:all .3s;
+  }
+  .chip:nth-child(3n+1):hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 22px rgba(61,242,255,0.25);}
+  .chip:nth-child(3n+2):hover{border-color:var(--magenta);color:var(--magenta);box-shadow:0 0 22px rgba(255,43,214,0.25);}
+  .chip:nth-child(3n+3):hover{border-color:var(--lime);color:var(--lime);box-shadow:0 0 22px rgba(212,255,61,0.25);}
+
+  /* ABOUT */
+  .about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;padding-bottom:120px;align-items:start;}
+  @media (max-width:800px){.about-wrap{grid-template-columns:1fr;}}
+  .about-wrap p{color:var(--muted);line-height:1.85;font-size:1.05rem;margin-bottom:20px;}
+  .stat-row{display:flex;gap:40px;margin-top:36px;flex-wrap:wrap;}
+  .stat b{display:block;font-family:'Unbounded',sans-serif;font-size:2.4rem;color:var(--ink);}
+  .stat span{color:var(--muted);font-size:0.85rem;letter-spacing:0.5px;}
+
+  /* CONTACT */
+  .contact{
+    padding-bottom:140px;text-align:center;
+  }
+  .contact h2{
+    font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(2.4rem,8vw,6rem);line-height:1;
+    margin-bottom:30px;
+  }
+  .contact h2 span{color:var(--magenta);}
+  .email-link{
+    font-family:'Space Grotesk',sans-serif;font-size:1.3rem;color:var(--cyan);text-decoration:none;
+    border-bottom:1px solid transparent;transition:border-color .3s;
+  }
+  .email-link:hover{border-color:var(--cyan);}
+  .socials{display:flex;justify-content:center;gap:26px;margin-top:50px;}
+  .socials a{color:var(--muted);text-decoration:none;font-size:0.85rem;letter-spacing:1px;text-transform:uppercase;transition:color .3s;}
+  .socials a:hover{color:var(--lime);}
+  footer{text-align:center;padding:30px 0;color:var(--muted);font-size:0.8rem;border-top:1px solid var(--line);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<nav>
+  <div class="logo">HARI<span> </span>SHANKARAN</div>
+  <ul class="nav-links">
+    <li><a href="#work"></a></li>
+    <li><a href="#skills"></a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow"> AI UNDERGRADUATE </div>
+  <h1 class="glitch" id="glitchTitle">
+    <span class="line"> HARI SHANKARAN</span>
+  </h1>
+  <p class="hero-sub">I build smart interfaces, experiment with intelligent systems, and craft digital experiences for startups that refuse to look like everyone else. Currently decoding algorithms and design rules.</p>
+  <div class="hero-cta">
+    <a href="#contact" class="btn btn-ghost"> contact →</a>
+  </div>
+
+<section id="about">
+  <div class="sec-head reveal">
+    <div>
+      <div class="sec-num"> </div>
+      <div class="sec-title">Behind the Code & Chaos</div>
+    </div>
+  </div>
+  <div class="about-wrap">
+    <div class="reveal">
+      <p>I'm Hari Shankaran — an Artificial Intelligence undergraduate who bridges the gap between clean code and visual chaos. Currently pursuing my B.Sc. in Artificial Intelligence at Hindustan College of Arts and Science, my work sits at the overlap of data thinking and frontend creativity.</p>
+      <p></p>
+    </div>
+    <div class="reveal">
+      <p>As a fresher, I don't believe in staying in one lane. I’m constantly learning new frameworks, exploring how generative AI tools change what "designed by hand" means, and turning complex logic into interactive, scroll-stopping interfaces. I’m hungry, adaptive, and ready to work.</p>
+      <p></p>
+    </div>
+  </div>
+
+<section id="contact" class="contact">
+  <div class="reveal">
+    <h2>LET’S SHIFT THE <span> STATUS QUO.. </span><br></h2>
+    <a href="harishankaran3792@gmail.com" class="email-link">hxrishankaran@gmail.com</a>
+    <div class="socials">
+      <a href="https://www.instagram.com/hxri_v4?igsh=MTdndGY4Z2NlODBrYg==">iINSTAGRAM</a>
+      <a href="">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer></footer>
+
+<script>
+  // custom cursor
+  const cursor = document.getElementById('cursor');
+  const dot = document.getElementById('cursorDot');
+  let mx=0,my=0,cx=0,cy=0;
+  window.addEventListener('mousemove', e=>{
+    mx=e.clientX; my=e.clientY;
+    dot.style.left=mx+'px'; dot.style.top=my+'px';
+  });
+  function loop(){
+    cx += (mx-cx)*0.15; cy += (my-cy)*0.15;
+    cursor.style.left=cx+'px'; cursor.style.top=cy+'px';
+    requestAnimationFrame(loop);
+  }
+  loop();
+  document.querySelectorAll('a, .card, .chip, .btn').forEach(el=>{
+    el.addEventListener('mouseenter', ()=>cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', ()=>cursor.classList.remove('hover'));
+  });
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // card tilt
+  document.querySelectorAll('.tilt').forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left)/r.width - 0.5;
+      const py = (e.clientY - r.top)/r.height - 0.5;
+      card.style.transform = `perspective(600px) rotateY(${px*8}deg) rotateX(${-py*8}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', ()=>{
+      card.style.transform = 'perspective(600px) rotateY(0) rotateX(0) translateY(0)';
+    });
+  });
+
+  // glitch scramble on hero title hover
+  const glitchTitle = document.getElementById('glitchTitle');
+  const chars = "!<>-_\\/[]{}—=+*^?#$%";
+  function scramble(el){
+    const original = el.dataset.original || el.textContent;
+    el.dataset.original = original;
+    let iterations = 0;
+    clearInterval(el.scrambleInterval);
+    el.scrambleInterval = setInterval(()=>{
+      el.textContent = original.split("").map((letter,index)=>{
+        if(index < iterations) return original[index];
+        if(letter === ' ') return ' ';
+        return chars[Math.floor(Math.random()*chars.length)];
+      }).join("");
+      if(iterations >= original.length) clearInterval(el.scrambleInterval);
+      iterations += 1/2;
+    }, 30);
+  }
+  document.querySelectorAll('.glitch .line').forEach(line=>{
+    line.addEventListener('mouseenter', ()=>scramble(line));
+  });
+</script>
+
+</body>
+</html>
+<!-- Floating Review Tab Trigger -->
+<div id="review-tab" onclick="toggleReviewModal()">
+    ⭐ Leave a Review
+</div>
+
+<!-- Review Modal Overlay -->
+<div id="review-modal" class="hidden">
+    <div class="modal-content">
+        <span class="close-btn" onclick="toggleReviewModal()">&times;</span>
+        <h3>Drop a Rating & Review</h3>
+        
+        <!-- Formspree Integration Form -->
+        <form id="review-form" action="https://formspree.io/f/xqerpwba" method="POST" onsubmit="handleFormSubmit(event)">
+            
+            <!-- Star Rating Visuals -->
+            <div class="star-rating">
+                <span class="star" data-value="1">&#9733;</span>
+                <span class="star" data-value="2">&#9733;</span>
+                <span class="star" data-value="3">&#9733;</span>
+                <span class="star" data-value="4">&#9733;</span>
+                <span class="star" data-value="5">&#9733;</span>
+            </div>
+            
+            <!-- Hidden Input to pass star rating numeric value to Formspree -->
+            <input type="hidden" name="rating" id="hidden-rating-input">
+            
+            <input type="text" name="name" id="reviewer-name" placeholder="Your Name" required>
+            <textarea name="message" id="review-text" placeholder="What did you think of the code & chaos?" rows="4" required></textarea>
+            
+            <button type="submit" id="submit-review-btn">Submit Review</button>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Floating Tab */
+#review-tab {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #ff007f;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+    transition: transform 0.2s ease, background 0.2s ease;
+    z-index: 1000;
+}
+
+#review-tab:hover {
+    transform: translateY(-3px);
+    background: #e0006c;
+}
+
+/* Modal Backdrop */
+#review-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+#review-modal.hidden {
+    display: none;
+}
+
+/* Glassmorphism Dark Card */
+.modal-content {
+    background: #111;
+    border: 1px solid #00f2fe;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+}
+
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.close-btn:hover {
+    color: #fff;
+}
+
+/* Cyberpunk Star Selection */
+.star-rating {
+    margin: 15px 0;
+    font-size: 30px;
+    display: flex;
+    gap: 5px;
+}
+
+.star {
+    cursor: pointer;
+    color: #444;
+    transition: color 0.2s;
+}
+
+.star.hover, .star.selected {
+    color: #ff007f;
+}
+
+/* Dark Inputs */
+#review-modal input, #review-modal textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #222;
+    border: 1px solid #333;
+    border-radius: 6px;
+    color: #fff;
+    box-sizing: border-box;
+}
+
+#review-modal input:focus, #review-modal textarea:focus {
+    border-color: #00f2fe;
+    outline: none;
+}
+
+/* Submission Button */
+#submit-review-btn {
+    width: 100%;
+    padding: 12px;
+    background: #00f2fe;
+    border: none;
+    border-radius: 6px;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+#submit-review-btn:hover {
+    background: #00d2dc;
+}
+</style>
+
+<script>
+let selectedRating = 0;
+
+function toggleReviewModal() {
+    const modal = document.getElementById('review-modal');
+    modal.classList.toggle('hidden');
+}
+
+// Handle Star Selections
+const stars = document.querySelectorAll('.star');
+stars.forEach(star => {
+    star.addEventListener('click', (e) => {
+        selectedRating = e.target.getAttribute('data-value');
+        document.getElementById('hidden-rating-input').value = selectedRating; 
+        updateStars();
+    });
+
+    star.addEventListener('mouseover', (e) => {
+        const hoverValue = e.target.getAttribute('data-value');
+        stars.forEach(s => {
+            if (s.getAttribute('data-value') <= hoverValue) {
+                s.classList.add('hover');
+            } else {
+                s.classList.remove('hover');
+            }
+        });
+    });
+
+    star.addEventListener('mouseleave', () => {
+        stars.forEach(s => s.classList.remove('hover'));
+    });
+});
+
+function updateStars() {
+    stars.forEach(s => {
+        if (s.getAttribute('data-value') <= selectedRating) {
+            s.classList.add('selected');
+        } else {
+            s.classList.remove('selected');
+        }
+    });
+}
+
+// Seamless AJAX Formspree submission (No page refresh/redirects)
+function handleFormSubmit(event) {
+    event.preventDefault(); 
+
+    if (!selectedRating) {
+        alert("Please select a star rating!");
+        return;
+    }
+
+    const form = event.target;
+    const data = new FormData(form);
+    const button = document.getElementById('submit-review-btn');
+    const nameVal = document.getElementById('reviewer-name').value;
+    
+    button.textContent = "Sending Review...";
+    button.disabled = true;
+
+    fetch(form.action, {
+        method: form.method,
+        body: data,
+        headers: {
+            'Accept': 'application/json'
+        }
+    }).then(response => {
+        if (response.ok) {
+            alert(`Thank you for your feedback, ${nameVal}!`);
+            form.reset();
+            selectedRating = 0;
+            updateStars();
+            toggleReviewModal();
+        } else {
+            alert("Oops! There was a problem sending your review.");
+        }
+    }).catch(error => {
+        alert("Oops! Network error. Please verify your connection.");
+    }).finally(() => {
+        button.textContent = "Submit Review";
+        button.disabled = false;
+    });
+}
+</script>
